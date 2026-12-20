@@ -3,7 +3,7 @@
 // reply on a diff, resolving a thread, and the merge button. Nothing is ever sent to an agent.
 import { View, div, svg } from "gpui-kit";
 import { v_flex, h_flex, Scrollbar, TextView, v_virtual_list, TextareaState, Textarea } from "gpui-base";
-import { agents, panes, spaces, focused, exec, run, theme, props, settings, shared, setShared, nextCommand, window as appWindow } from "herdr";
+import { agents, panes, spaces, focused, exec, run, theme, props, settings, shared, setShared, nextCommand, checking, window as appWindow } from "herdr";
 import { MERGE_METHODS, createGh, parseRemote, parseWorktrees, runIdFromUrl } from "./gh.js";
 import { createTracker } from "./tracker.js";
 import { translator, relative, effectiveLang } from "./i18n.js";
@@ -92,7 +92,10 @@ export default class PrFlow extends View {
     this.useLang();
     this.handle = cx.focus_handle();
     this.scroll = null;
-    cx.spawn(async (cx) => {
+    // `herdr-app check` loads the mod to look for errors. Anything started here would run for real
+    // (`sh`, `gh`, `git`), so under a check nothing is started.
+    const live = !checking();
+    if (live) cx.spawn(async (cx) => {
       const system = await systemLang();
       if (system !== this.system) { this.system = system; localStorage.setItem("lang", system); cx.notify(); }
     });
@@ -149,6 +152,7 @@ export default class PrFlow extends View {
     this.update = this.loadUpdate();
     this.copied = false;
     this.touchedAt = shared(TOUCH_KEY)?.at ?? null;
+    if (!live) return;
     this.checkUpdate(cx);
     cx.timer.every(60 * 60_000, (cx) => this.checkUpdate(cx));
     this.tick(cx);
