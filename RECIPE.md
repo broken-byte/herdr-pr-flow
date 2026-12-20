@@ -13,7 +13,7 @@ The panel is 340px wide, drawn with `theme()` colors on `background`, with a 1px
   2. `repo #number · Issue #5` on the left, the update time on the right, in `dim`.
   3. Facts with 12px icons: CI, review, open comment count, merge state.
   4. After a merge: the lead workflow, such as `Deploy · Build (2/5)`, then `+1 more`.
-  5. The agent, if there is one: status mark, then `Claude Code · space name`.
+  5. The agent, if there is one: status mark, then `Claude Code · space name`, or the tab's name when its space holds more than one agent.
 - **PR detail.** Header: `List` back button, `GitHub` link. Title at 15px semibold, `owner/repo #n`, `head → base`. An agent row on `raised`, 38px, with `Go`. Then the sections `Progress` (a vertical timeline with 20px marks joined by a 1px `border` line), failed log (the last 8 lines in the terminal font), linked issues, open comments, changed files with `+n −n`, and the description as markdown. `No linked issues` stands in when there are none.
 - **Issue.** Header: `PR #n` back button, `GitHub`. Title, state dot and label, number, author, age, label chips, body as markdown, the last 20 comments on `raised`.
 - **Settings.** Header: `List` back button, `Settings`. A `Language` section: follow system, 한국어, English, with a check on the chosen one. A `Version` section: `v0.5.0 · up to date`, or the newer release's title, the update prompt in a mono box, `Copy prompt` (primary), `Release page`, `Later` (hides it until a newer tag) and its notes as markdown; then a `Check for new versions` row with a check. One `gh api repos/<repo>/releases/latest` a day at most, saved in localStorage; `version.js` holds this copy's version and `npm version` rewrites it.
