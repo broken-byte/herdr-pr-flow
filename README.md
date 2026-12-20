@@ -84,7 +84,7 @@ To update, run `git pull` in your clone and copy the folder again. When a newer 
 
 <img src="docs/images/en/issue.png" width="340" alt="A linked issue open in the panel">
 
-**6. See the changes.** Click a changed file or a failed log to open it in a pane beside your terminal. Opening another file replaces what the pane shows.
+**6. See the changes.** Click a changed file or a failed log to open it in a pane beside your terminal. Opening another file replaces what the pane shows. Code in a diff is colored for Go, JavaScript and TypeScript, Python, JSON, HTML and CSS.
 
 **Leave feedback.** In a diff, click a line, write your comment and press `Send` or `cmd-enter`. It's posted to the PR as a GitHub review comment, from your account, and open comments show under their lines. Click a comment there to answer it: `Reply` posts your reply in that thread, and `Resolve` resolves the thread, sending what you wrote first if there is anything. In the panel, an open comment opens the file it is on. To have an agent act on it, jump to the agent and ask it to read the PR's comments.
 
@@ -172,6 +172,7 @@ Everything else goes in the block's `props` in your layout file (`~/.config/herd
 | `merge` | none | `"squash"`, `"merge"` or `"rebase"`: show a merge button on PRs ready to merge, using that method. Unset, nothing is ever written |
 | `lang` | system | `"en"` or `"ko"`, used until you choose in settings |
 | `screen` | none | `"pane"`: all of PR Flow in one pane of a tab. See [In one tab](#in-one-tab) |
+| `syntax` | on | `false`: show a diff's code in one color |
 
 ## In one tab
 
@@ -219,6 +220,7 @@ This is what the mod does on your machine, all with your own login. It stores no
 - Step-by-step tracking is for GitHub Actions after a merge. Before a merge you see each check's name and result. Deploys outside Actions, such as Vercel, aren't shown.
 - Comments go on one line of the diff, and each is sent right away, not as a batch. A thread shows up to 20 comments. Resolved and outdated threads aren't shown, so they can't be answered or reopened here.
 - GitHub won't send one diff for a PR over 300 files or 20,000 lines. Such a PR is loaded file by file. A file GitHub sends no patch for (a binary, or a very large change) shows a note in place of its lines.
+- Code is colored one line at a time, from the file's extension. Inside a comment or a string that runs over several lines, the lines after the first are colored as code.
 - A flow across two PRs, such as `development` then `live`, shows as two separate PRs.
 - After a merge, a listed issue's state isn't refreshed. Opening the issue always loads it fresh.
 - Herdr must be running for the panel to refresh. The repo must be on GitHub, and the remote must be called `origin`.
