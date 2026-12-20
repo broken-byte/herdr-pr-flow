@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { facts, steps, openThreads, logTail, orgsOf, byOrg, reposOf, byRepo } from '../mods/pr-flow/present.js';
+import { agentName, facts, steps, openThreads, logTail, orgsOf, byOrg, reposOf, byRepo } from '../mods/pr-flow/present.js';
 import { prState } from '../mods/pr-flow/status.js';
 import { translator, relative, effectiveLang } from '../mods/pr-flow/i18n.js';
 
@@ -95,4 +95,13 @@ test('repos are counted the same way, and a chosen repo filters an owner\'s list
   assert.deepEqual(byRepo(owned, 'b/z').map((c) => c.repo), ['b/z']);
   assert.equal(byRepo(owned, null).length, 3);
   assert.equal(byRepo(owned, 'b/gone').length, 3);
+});
+
+test('an agent is called by its space, or by its tab when the space holds several', () => {
+  const a = { space_name: 'acme-api', tab_name: 'Backend' };
+  assert.equal(agentName(a, 1), 'acme-api');
+  assert.equal(agentName(a, 3), 'Backend');
+  assert.equal(agentName({ space_name: 'acme-api', tab_name: '' }, 3), 'acme-api', 'an unnamed tab falls back to the space');
+  assert.equal(agentName({ space_name: '', tab_name: 'Backend' }, 1), 'Backend');
+  assert.equal(agentName({}, undefined), '');
 });

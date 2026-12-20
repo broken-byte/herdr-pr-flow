@@ -7,7 +7,7 @@ import { agents, panes, spaces, focused, exec, run, theme, props, settings, shar
 import { MERGE_METHODS, createGh, parseRemote, parseWorktrees, runIdFromUrl } from "./gh.js";
 import { createTracker } from "./tracker.js";
 import { translator, relative, effectiveLang } from "./i18n.js";
-import { facts, steps, openThreads, logTail, flowLine, flowRows, jobSteps, issueState, issueLabel, orgsOf, byOrg, reposOf, byRepo } from "./present.js";
+import { agentName, facts, steps, openThreads, logTail, flowLine, flowRows, jobSteps, issueState, issueLabel, orgsOf, byOrg, reposOf, byRepo } from "./present.js";
 import { parseDiff, filesFromApi, linesOf, commentTarget, threadTarget, withComments } from "./diff.js";
 import { parseDuration, sanitize } from "./text.js";
 import { REPO, due, parseRelease, offer, updatePrompt } from "./update.js";
@@ -70,11 +70,13 @@ const LOCALE = 'l="${LC_ALL:-${LC_MESSAGES:-$LANG}}"; case "$l" in ""|C|C.*|POSI
 const systemLang = () => exec("sh", ["-c", LOCALE]).then((r) => (/^ko/i.test(r.stdout) ? "ko" : "en")).catch(() => "en");
 
 function agentList() {
-  const allPanes = panes(), allSpaces = spaces();
-  return agents().map((a) => {
+  const allPanes = panes(), allSpaces = spaces(), all = agents();
+  const inSpace = new Map(); // space -> how many agents it holds
+  for (const a of all) inSpace.set(a.space, (inSpace.get(a.space) ?? 0) + 1);
+  return all.map((a) => {
     const pane = allPanes.find((p) => p.terminal === a.address);
     return {
-      address: a.address, status: a.status, app: a.program?.name ?? a.app ?? "Agent", name: a.space_name || a.tab_name || "",
+      address: a.address, status: a.status, app: a.program?.name ?? a.app ?? "Agent", name: agentName(a, inSpace.get(a.space)),
       cwd: pane?.cwd ?? null, branch: pane?.branch ?? null, on: allSpaces.find((s) => s.id === a.space)?.machine ?? null,
     };
   });

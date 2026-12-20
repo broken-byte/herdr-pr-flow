@@ -94,6 +94,12 @@ export function openThreads(card) {
   });
 }
 
+// What an agent is called on a card. A space with one agent is named for its work; when a space
+// holds several, its name is the same for all of them, so the tab's name tells them apart.
+export function agentName(agent, inSpace) {
+  return (inSpace > 1 && agent.tab_name) || agent.space_name || agent.tab_name || '';
+}
+
 // Log shown in the panel: the end of it, where the failure usually is.
 export function logTail(log, count = 8) {
   const lines = String(log ?? '').split('\n').map((l) => l.trimEnd()).filter((l) => l.trim());
