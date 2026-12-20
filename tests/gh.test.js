@@ -45,3 +45,12 @@ test('the threads query asks for what a reply and a resolve need', async () => {
   const query = calls[0].find((a) => a.startsWith('query='));
   for (const field of ['id', 'viewerCanReply', 'viewerCanResolve', 'databaseId']) assert.match(query, new RegExp(`\\b${field}\\b`));
 });
+
+test('a large PR\'s files come page by page, one object per line', async () => {
+  const stdout = '{"filename":"a.go","additions":2,"deletions":0,"patch":"@@ -0,0 +1,2 @@\\n+a\\n+b"}\n{"filename":"b.png","additions":0,"deletions":0,"patch":null}\n';
+  const { gh, calls } = fake({ code: 0, stdout, stderr: '' });
+  const files = await gh.fetchFiles(URL);
+  assert.deepEqual(calls, [['gh', 'api', 'repos/acme/app/pulls/12/files?per_page=100', '--paginate', '--jq', '.[] | {filename, additions, deletions, patch}']]);
+  assert.deepEqual(files.map((f) => [f.filename, f.additions, f.patch === null]), [['a.go', 2, false], ['b.png', 0, true]]);
+  assert.equal(files[0].patch, '@@ -0,0 +1,2 @@\n+a\n+b');
+});
