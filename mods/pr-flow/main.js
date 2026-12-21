@@ -95,6 +95,11 @@ export default class PrFlow extends View {
     // opens in the pane itself, in place of the panel, and a back button returns to the PR.
     this.pane = p.screen === "pane";
     this.inline = null; // pane: what it shows in place of the panel, { kind, url, ..., at }
+    // A docked panel in the same window shows its diffs and logs in an open PR Flow pane, this
+    // kind included. What it asked for before this pane opened is old, unless that was a moment
+    // ago: asking can be what brought this pane's tab on screen.
+    const asked = shared(VIEW_KEY);
+    this.asked = asked && Date.now() - asked.at > 10000 ? asked.at : 0;
     this.system = localStorage.getItem("lang") ?? "en";
     this.useLang();
     this.handle = cx.focus_handle();
@@ -856,7 +861,8 @@ export default class PrFlow extends View {
 
   closeViewer() {
     if (this.pane) { if (!this.sending) { this.cancelComment(); this.inline = null; } return; }
-    const mine = panes().find((p) => p.mod === MOD);
+    // With a pane-screen copy open as well, the viewer is the one that was just clicked.
+    const all = panes().filter((p) => p.mod === MOD), mine = all.find((p) => p.focused) ?? all[0];
     if (mine) run("pane.close", { pane: mine.pane });
   }
 
@@ -947,6 +953,8 @@ export default class PrFlow extends View {
     if (this.url && !card) this.url = null; // it closed while open
     if (this.pane) {
       const frame = v_flex().size_full().min_h(0).overflow_hidden().bg(t.background).text_color(t.foreground).text_size(13);
+      const ask = shared(VIEW_KEY);
+      if (ask && ask.at > this.asked) { this.asked = ask.at; this.inline = ask; }
       // The diff keeps its own keys: the panel's (backspace goes back) would fire while you type a comment.
       if (this.inline) return frame.child(this.renderViewer(t, cx));
       return frame.id("pr-flow").track_focus(this.handle).on_key_down((e, cx) => this.onKey(e, cx)).on_mouse_down("left", () => this.handle.focus())

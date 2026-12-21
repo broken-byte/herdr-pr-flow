@@ -184,7 +184,7 @@ The panel sits on the right of the window and stays there as you change tabs. To
 
 The pane holds all of PR Flow: the list, a PR, and its diffs and logs, which open in the pane itself with a `PR` button to go back. It belongs to its tab, is saved with it, and closes like any pane. Other props go beside `screen`, such as `"mine": true`. To have it only this way, take the `pr-flow` block out of your layout file.
 
-Don't run a pane and the docked panel side by side yet: the docked panel would take the pane for its diff viewer.
+A pane and the docked panel can run side by side. The docked panel then shows its diffs and logs in that pane.
 
 ## What it runs
 
