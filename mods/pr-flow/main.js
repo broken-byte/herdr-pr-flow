@@ -635,7 +635,7 @@ export default class PrFlow extends View {
         }))))
         .when(threads.length > 0, (e) => e.child(this.section(tr("comments_open", threads.length), t)).child(v_flex().px(14).gap(8).children(threads.map((x, i) =>
           v_flex().id(`thread-${i}`).w_full().p(10).gap(4).rounded(8).bg(t.raised)
-            .when(Boolean(x.path), (e) => e.cursor_pointer().hover((s) => s.bg(t.hover)).on_click(() => this.showFile(card, x.path)))
+            .when(Boolean(x.path), (e) => e.cursor_pointer().hover((s) => s.bg(t.hover)).on_click((_e, cx) => { this.showFile(card, x.path); cx.notify(); }))
             .child(h_flex().w_full().gap(6).text_size(11).text_color(t.dim).child(div().min_w(0).truncate().child(sanitize(x.where))).child(div().flex_1()).child(div().flex_none().child(sanitize(x.who))))
             .child(div().text_size(12.5).child(sanitize(x.body).slice(0, 400)))))))
         .child(h_flex().id("files-head").px(14).pt(16).pb(8).gap(6).items_center().text_size(11.5).font_medium().text_color(t.dim).cursor_pointer()
@@ -768,7 +768,7 @@ export default class PrFlow extends View {
     try {
       const { threads } = await this.gh.fetchThreads(target.url);
       if (this.target !== target) return;
-      this.threads = threads.map((x) => ({ ...x, comments: { nodes: (x.comments?.nodes ?? []).map((c) => ({ databaseId: c.databaseId, author: { login: sanitize(c.author?.login ?? "") }, body: sanitize(c.body) })) } }));
+      this.threads = threads.map((x) => ({ ...x, comments: { nodes: (x.comments?.nodes ?? []).map((c) => ({ fullDatabaseId: c.fullDatabaseId, author: { login: sanitize(c.author?.login ?? "") }, body: sanitize(c.body) })) } }));
       cx.notify();
     } catch {}
   }

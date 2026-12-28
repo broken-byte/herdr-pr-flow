@@ -43,7 +43,7 @@ test('the threads query asks for what a reply and a resolve need', async () => {
   const { gh, calls } = fake({ code: 0, stdout: JSON.stringify({ data: { repository: { pullRequest: { reviewThreads: { nodes: [] }, commits: { nodes: [] }, closingIssuesReferences: { nodes: [] } } } } }), stderr: '' });
   await gh.fetchThreads(URL);
   const query = calls[0].find((a) => a.startsWith('query='));
-  for (const field of ['id', 'viewerCanReply', 'viewerCanResolve', 'databaseId']) assert.match(query, new RegExp(`\\b${field}\\b`));
+  for (const field of ['id', 'viewerCanReply', 'viewerCanResolve', 'fullDatabaseId']) assert.match(query, new RegExp(`\\b${field}\\b`));
 });
 
 test('a large PR\'s files come page by page, one object per line', async () => {

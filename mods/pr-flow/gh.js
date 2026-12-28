@@ -9,7 +9,7 @@ const PR_FIELDS = [
 ].join(',');
 
 const THREADS_QUERY = `query($owner:String!,$name:String!,$number:Int!){repository(owner:$owner,name:$name){pullRequest(number:$number){
-  reviewThreads(first:100){nodes{id isResolved isOutdated path line diffSide viewerCanReply viewerCanResolve comments(first:20){nodes{databaseId author{login} body}}}}
+  reviewThreads(first:100){nodes{id isResolved isOutdated path line diffSide viewerCanReply viewerCanResolve comments(first:20){nodes{fullDatabaseId author{login} body}}}}
   commits(last:1){nodes{commit{committedDate}}}
   closingIssuesReferences(first:10){nodes{number title state stateReason url repository{nameWithOwner}}}
 }}}`;

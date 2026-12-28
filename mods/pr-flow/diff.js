@@ -84,9 +84,11 @@ export function threadTarget(row) {
   const thread = row?.thread;
   if (!thread?.id) return null;
   const first = thread.comments?.nodes?.[0];
+  const n = Number(first?.fullDatabaseId); // GitHub sends this 64-bit id as a string
+  const commentId = Number.isSafeInteger(n) && n > 0 ? n : null;
   return {
-    id: thread.id, commentId: first?.databaseId ?? null, who: first?.author?.login ?? '', path: thread.path, line: thread.line,
-    canReply: thread.viewerCanReply !== false && Number.isInteger(first?.databaseId), canResolve: thread.viewerCanResolve !== false,
+    id: thread.id, commentId, who: first?.author?.login ?? '', path: thread.path, line: thread.line,
+    canReply: thread.viewerCanReply !== false && commentId !== null, canResolve: thread.viewerCanResolve !== false,
   };
 }
 

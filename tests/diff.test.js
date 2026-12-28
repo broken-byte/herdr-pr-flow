@@ -46,12 +46,12 @@ test('withComments wraps long lines', () => {
 });
 
 test('a comment row leads back to its thread, for a reply or a resolve', () => {
-  const t = thread({ id: 'PRRT_1', comments: { nodes: [{ databaseId: 41, author: { login: 'dana' }, body: 'Fix' }, { databaseId: 42, author: { login: 'sam' }, body: 'Done' }] } });
+  const t = thread({ id: 'PRRT_1', comments: { nodes: [{ fullDatabaseId: '4992480222', author: { login: 'dana' }, body: 'Fix' }, { fullDatabaseId: '4992480224', author: { login: 'sam' }, body: 'Done' }] } });
   const rows = withComments(lines, [t], 'a.js').filter((r) => r.kind.startsWith('comment'));
   assert.equal(rows.length, 4);
   for (const row of rows) {
     // GitHub takes a reply under the thread's first comment, whichever comment was clicked.
-    assert.deepEqual(threadTarget(row), { id: 'PRRT_1', commentId: 41, who: 'dana', path: 'a.js', line: 2, canReply: true, canResolve: true });
+    assert.deepEqual(threadTarget(row), { id: 'PRRT_1', commentId: 4992480222, who: 'dana', path: 'a.js', line: 2, canReply: true, canResolve: true });
   }
 });
 
@@ -59,7 +59,7 @@ test('threadTarget is null off a comment, and says what the viewer may not do', 
   assert.equal(threadTarget(lines[1]), null);
   assert.equal(threadTarget(null), null);
   assert.equal(threadTarget({ kind: 'comment', text: 'x', thread: thread() }), null, 'a thread without an id');
-  const locked = threadTarget({ thread: thread({ id: 'PRRT_2', viewerCanReply: false, viewerCanResolve: false, comments: { nodes: [{ databaseId: 7, author: { login: 'dana' }, body: 'x' }] } }) });
+  const locked = threadTarget({ thread: thread({ id: 'PRRT_2', viewerCanReply: false, viewerCanResolve: false, comments: { nodes: [{ fullDatabaseId: '7', author: { login: 'dana' }, body: 'x' }] } }) });
   assert.deepEqual([locked.canReply, locked.canResolve], [false, false]);
   const noId = threadTarget({ thread: thread({ id: 'PRRT_3' }) });
   assert.deepEqual([noId.commentId, noId.canReply, noId.canResolve], [null, false, true], 'no comment id: resolve only');
