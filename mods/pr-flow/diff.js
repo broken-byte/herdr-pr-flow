@@ -46,6 +46,7 @@ export function parseDiff(text) {
 export function filesFromApi(list) {
   return (list ?? []).filter((f) => typeof f?.filename === 'string').map((f) => ({
     path: f.filename, added: Number(f.additions) || 0, removed: Number(f.deletions) || 0, patch: typeof f.patch === 'string' ? f.patch : null, lines: null,
+    renamed: f.status === 'renamed' && !f.additions && !f.deletions, // moved with no line changed, so there is no patch to miss
   }));
 }
 

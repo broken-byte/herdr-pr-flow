@@ -746,7 +746,7 @@ export default class PrFlow extends View {
   // The open file's rows, cleaned the first time it's shown.
   fileLines(file) {
     if (file && !file.clean) {
-      file.lines = linesOf(file, this.t("no_patch")).map((l) => ({ ...l, text: sanitize(l.text) }));
+      file.lines = linesOf(file, this.t(file.renamed ? "no_diff" : "no_patch")).map((l) => ({ ...l, text: sanitize(l.text) }));
       file.clean = true;
     }
     return file?.lines ?? [];

@@ -81,3 +81,12 @@ test('linesOf leaves a file from the one-diff route as it is', () => {
   const [file] = parseDiff(DIFF);
   assert.equal(linesOf(file), file.lines);
 });
+
+test('filesFromApi tells a file that was only renamed from one GitHub leaves the patch out of', () => {
+  const files = filesFromApi([
+    { filename: 'new/a.js', status: 'renamed', additions: 0, deletions: 0 },
+    { filename: 'new/b.js', status: 'renamed', additions: 900, deletions: 4 },
+    { filename: 'logo.png', status: 'added', additions: 0, deletions: 0 },
+  ]);
+  assert.deepEqual(files.map((f) => f.renamed), [true, false, false]);
+});
